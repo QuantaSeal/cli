@@ -6,123 +6,126 @@
    "policy": "default-src 'none'; script-src 'nonce-NONCE' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://api.quantaseal.io wss://api.quantaseal.io; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
    "pages": {
     "/": {
-     "hash": "XqqWPlzTWVa3hJJigUym4JdJ+SMlQv1U2xxY8JiEmgKvavmz/mAZeqdUejw7r4nun06Fs4dTeQ8cjjK4r8LtNw==",
+     "hash": "Cw1bZzscPkzink0XKEdOazXFtNfMywybVVEPz9pwIQym2jaU2sV1OcHClLl3zT+edUJ47xIvpPQ/a5GCQO4DFQ==",
      "signedIn": false
     },
     "/agent": {
-     "hash": "mwAPkS9X/g47Y4lM0Un2/TX503/Kfvvhxv9/CuWMIl+AZxcOYyd6Ai2VeCV50cG29KS+YPr566CyTpF0n/0PFA==",
+     "hash": "hWae0GYxL/kN64oyFzCmvIrnpoXdzw6VOHmvcyEvseD0mxKX1yj1Q6V6MPsxTuxX8ngicgzAwCIydlY90iK3CQ==",
      "signedIn": true
     },
     "/billing": {
-     "hash": "E+Ci1y3llez1P3IrKGkYsh54W2s4m8h+HL9kcUF3dmK1Ut3SrOag0w4z03FYLCBIsAMTj1J10KOop7ainM+qpw==",
+     "hash": "iGqM2XqlFlxcCiBHZzdXext62kPqYFkyObHmfcgZayqr6STm0TGUp90I/KcEZ1N82C6BXOTmkALlKNmtFSY9mw==",
      "signedIn": true
     },
     "/compliance": {
-     "hash": "jiKY4Wt3t84dHDbM/3IXuxUllJKDJZjACGt7NXb/8iJIH2RNB+353koxFJiiUIeTdaq+g3hsZ4WGlaXuUebVBQ==",
+     "hash": "PM1Gx26CAMrt63AsaG/UdRlqv+ITmM0dM4xH/BTVVPMVr+sictXbULbABfESkPAefrvujMiy1Iiup9uKM3Bd5A==",
      "signedIn": true
     },
     "/dashboard": {
-     "hash": "XRdd4GM4bDFDuwgKD7nkaHcE9ISX6Rglh76SmtgrfXQgMDm4L5u/CACAWGAxN3Kgl9NOpB3PZ3AQhplMeA1IKg==",
+     "hash": "B7k+TCGC2bQ4oWIUSEh0mTPZXCI4QsSYfQ67kmsGb3xY92LGiFAXVwqzL7Zd8e972SnRz6IIDVJtXxqrKqPnsw==",
      "signedIn": true
     },
     "/dashboard/cbom": {
-     "hash": "EVnIhnH5OhMSqLkqAkxPnizgVmvvuk1ZEgfD1Ojb0TriRdeQWdG6RKrQqIBmD26pcbevd1jtHwUefOidkB/7oA==",
+     "hash": "eKLCBoAunJD4g9h9mmU264J9c8h8MBH9jsrtCjpRQRjjQEjP1HtVfRfjAnjNpedSLhn8MT7okqa2JpA7TUjD1Q==",
      "signedIn": true
     },
     "/dashboard/discovery": {
-     "hash": "813HqP3qCb08cirQx0wNdVqpHgqITriaQU7x+kEdXVP8fG1/zDF905x27lP2lrDb8TFvWBzd6nv3G9ALoVjBdw==",
+     "hash": "6MNoUExq85v5kFElcUf0tR+6+tbK2xMrsT4DXNg/LIYaqMbLQIkU2xwOtp3J6oF2VRdCP3tx8NOxbZ6l//iQEg==",
      "signedIn": true
     },
     "/dashboard/enterprise-sales": {
-     "hash": "YLZl5MZzU7Y4GepK5T2oqqHuroMc2xuK13geGH1wA74zVHwRPrE7xcKGV0ZtRQE8ziLOkkiq4zKTqr4iiH5J2Q==",
+     "hash": "WTao4qpSln/Cmd9LF7p5poP1O/TD+W2CPBEuL8k2lL6rXuJiz2O2xvsw7OvVhvrguGnqnPfbHj021plA4+VuOQ==",
      "signedIn": true
     },
     "/dashboard/readiness": {
-     "hash": "7CfIUyacAF5IQVY6xdInSnukr4Lkp2t9mZjd5YlmVmVkkBy3NwdEIQvWdD0XNktaWahcef5ZOTWzq/XflVDSiA==",
+     "hash": "1Ly9CpVmsX496PJgDlBVVJMA0el9R//BEDtR/BhYPtJHTPpiTDDsjmuCROCxyb+AGH0r9WI9prtuivCYRBdtNQ==",
      "signedIn": true
     },
     "/events": {
-     "hash": "1VHJ5m1R54uQQTCnQpSWuIdOx3EjIlNcTQVpm4rDYjIoZnuKsxEPMnmdv1p1OibiMGoZWRGTpvMGwQCFq5pN0A==",
+     "hash": "HmnrCmkXwx2jte24Pa0JIxy4DqApBPzBX68r0z87Mq0yc9GZ17aPM0+1BBzmqvwAV+rmCNd6ulG8+v34IoiupA==",
      "signedIn": true
     },
     "/forgot-password": {
-     "hash": "cWD900pnU1a7CS1jOV7hl33lVdEGM11pknzHjB+hWfVJKih/6Db1zxx3is8kg1W8xxKfDt/MxHbyVNESzHXX4g==",
+     "hash": "tD+DB24eFwwGSHliz8Lc1ypsCKO6JPMSqYks5xGGIBiMsAq+RjWw+F28R1xkmPWSRUawiN7J1WDuBGAVg3+Tcw==",
      "signedIn": false
     },
     "/incidents": {
-     "hash": "eEGKqdiAOjF7n5E5ztiF79J7Nc+a6S6et4uZ5uPgQqEazJKNDVYU6Njz1yh2DsZymfl8AeKQaLlk2Litql5cFQ==",
+     "hash": "WFpAiHjbFQTQzzTQsUDRLAKQOgJkYO/IOVULJtMI36l2LlY/5Q/+mzeYi0p6r3N2dlZhso1xLbfzvQqbbWF/rA==",
      "signedIn": true
     },
     "/integrations": {
-     "hash": "L50ZvYiSe5KEzKDL3Sd7r0kHo6qHyL0/50crRzxOcZJKItUK0MxEvPpt1lZudrEx+Yf/B9B0b2KDc2EJz5u+MA==",
+     "hash": "KjuNI5+7PHAbmwxP7FqA/iFI08/Rf62YjOqZn2Az5ORlugUMR/ZTo5O1xKrG5hG/SVgTymN/7qmfQbTec7cgeA==",
      "signedIn": true
     },
     "/integrations/new": {
-     "hash": "3CMNAI2vQ0zxiCVmLzUKnAclRwY6PSqwpmBn9FvTCKZ/5UZEL8B5nolBfLra5h+NGRiFxpg5zIJBGoqc8ioZRg==",
+     "hash": "FgnXBVX78XCCZl/LmvfokphcgXQteQxGi4egB6yPad8VQfplVuvo7TSUoyEpAkWv7Yvy08TvD3Q4fYK/32Vo7A==",
      "signedIn": true
     },
     "/login": {
-     "hash": "ivWea51Mx2MhYGg52hI3VIuzoiwGIqFhNK82amCASyLgd2G7kyro8VLvyEvfiWJ3ktjfgIgphN5liYcYYiY1QA==",
+     "hash": "qTpfiXuhQ6P2ZWBNJNDh854klRQMd7JG90/Xy/Pg9cQ38A3jM5IaV1L2dmeVI4vFnDmVbANhGB7ahhLrpRTunQ==",
      "signedIn": false
     },
     "/quickstart": {
-     "hash": "T6qvPa6FcJ5uiwYxzJu5DP10a+utRAQFkv61d0oMLr8dirnhBbfK3nv+3wUwBFNtUQABf3atAPhoHTh/+166KQ==",
+     "hash": "9cNdnauGVsky+G2op88W3pMTu6UwX6YxOHl4BOJAcVM4sIiVhNFFX62cl8GQbJafIOnghoRDAjp1lLXjzLDySg==",
      "signedIn": true
     },
     "/register": {
-     "hash": "JWBbwyzldP6vnDjCeK2iMlgDD+tqsvKgvBzzApBT86ChlXw1d8OciKdREZ/yIS4YK+z9GFhLZYj+AcsLGn3NFw==",
+     "hash": "EU4wDj9AtByzyQKZqgnz13iZBe9ivCKqK8u/sBzAJhgiDHgASBqWRPgaq0k70K9GpAQvrUlwIDK/KDHURBvCjw==",
      "signedIn": false
     },
     "/register/success": {
-     "hash": "srZ2X00x7bqT2AwTv7h/tLJoGnemAPGvUtykjOE5hEEmbf66Dy4nI3qkXvsbHeQgEzcCeoq3YfyDDDDlyHYyjg==",
+     "hash": "CYRsR+RSYHWSc3rpYeHPwkEsPSfJYDvF7lT0xkD3vEDGLeD8fXL9M0z39BK021HmXiIhYapWgOCe6gLISLyqag==",
      "signedIn": false
     },
     "/reseller": {
-     "hash": "NLqQ6/u65jaf3tkAUFLLtcwJlCuNy2OBnnv5jeuXatbaFRmglyvuhdRsmD9uQcLUxWBp5u4bcm+iWK8t626BTg==",
+     "hash": "YfM8m6J1pMV6lNqlxdrux45Ai7xPEzYT4osNHbO+KBNxvycOzyWQFpS0v6Rd+jNiF+oXTtcetiVgFJYIK70WOQ==",
      "signedIn": true
     },
     "/reset-password": {
-     "hash": "ts8Nq1lQqcpiUFJMtrB33XfRddn/PthTBpPQbqQSusJsq7gZtBGtFYDdZPcaPJmwrlVhntRJyqhZQAKsK9q+xw==",
+     "hash": "xHd/94Ij2rFGFCssYhi2a9uLIEsFV1McuU+A2zPxCAyoRO8Rt/B4E/Fc31CaEG50Y+6uHazXf+7Gjg7Qq89s4g==",
      "signedIn": false
     },
     "/settings": {
-     "hash": "XcKh3f1HmTUAMxl6l4gvIAs4EphutpLC/66DEtk95dcP2usNb0QtTYTHDbE78t8+3ynlV3T3gjJT986ZSSGwdg==",
+     "hash": "gT+F0bIBT1moQRHH9ylZowIOQO6uJXcEWqoWJi94WIzZOnIPs8ZriyIjlDAJF5SMEU2bRdt0g7U8Ek/lg3kEbg==",
      "signedIn": true
     },
     "/settings/api-keys": {
-     "hash": "I771Z4Rk4JN9F1Y07s87ylqYGgmvZ0+QEaYZI+HNI02wRVQ66GO5XOz1PF8+Kok3k5sHJCfkw8jra0htoxA7hg==",
+     "hash": "Eb/hk0Cjjwl7BYRrZ8MhF4j5ACMROVA6a/TmWt8lydcmlfQ0d97991TRBeqxTt8119FG+CvDoXauCjuL8KjwMg==",
      "signedIn": true
     },
     "/settings/domain-migration": {
-     "hash": "fkhXDTz8ASNPJWtt+sAxsd1HuLLiD025aJcCBPeYFt5HHkHgpVROZ/Q/6i9jnKfjAgLcjgwnHYYQTdzYrzstvg==",
+     "hash": "Rf5OS317r0HMiyuLk0nVVn9OYvCDMzgTvyTwgnYyxFK9cT3HsTpWxbiR+ToEZolGB9DJMNeY+WLtZR4rQg6K2g==",
      "signedIn": true
     },
     "/settings/privacy": {
-     "hash": "10cUa4YZXo+fD7yRnE9O78j9faKX63n7XQE2E4kqbD7xrrJ36pyOHJifRmMLVTwT2dn7aXLS4o/uBmtmhg2ZUg==",
+     "hash": "avTUcX/WPtebHLrdK2dKnW8x5XDHPAebEiYTyIMdpnAT6gSBqmaKLZXqSO8RwWe01OQafUfH8hr+/CWRKAjg4Q==",
      "signedIn": true
     },
     "/settings/salesforce-cert": {
-     "hash": "GViTdwR/q2pfZszXOB1zh70BJcsJHJM+QzyEGIVwhIkldWvpSPPMZ9ngW9smF0Z2SQJQlediOkJP6w5JvW/s8A==",
+     "hash": "x59iW2bpHhbSco9W5ktRGZ/2DRAO4759c7IgI1hIlsQJ7b4f/C/MUwNCUkNVIE9re18G69DT3PeirjSnuJhUtA==",
      "signedIn": true
     },
     "/settings/sso": {
-     "hash": "Trr98oncyH0l2ftkPzsEofbsCoDrzYDlCSiAr50daxpHTYwT/T3HsssyHbZIjWldUq+JZDzS1Bizfh8Wf2k9YQ==",
+     "hash": "hM/syBBM5l6yO2yrS7m1BiMB7fNW0GCeigFp30RTsNACgN+ccU4wB0xjvqxJFOjNk52vjdSE/0xbqmVYwK8h/A==",
      "signedIn": true
     },
     "/vault": {
-     "hash": "NzkzjP7HtDTtTdlTCePqnR3UNrRQL4EO+JUxgwcf4EPAU1ASVk1vkD6mwrKNMosv6HPGRWC3YM7TQhJSbLMerg==",
+     "hash": "0sp0qaBXyrplBbeYKG5GXQYBVbvNO6huwU6Gl7W2uJKCo3lrRVxt5Z1i20GjBWwoXH9i3pUpE6la2OR703aJdQ==",
      "signedIn": true
     },
     "/vault/seal": {
-     "hash": "2zJ66bHOV2ijRWybeqAgRVCPuXtgir1oaog4yexZj9yq9uQwqtgUOHkNdnrfc1AmECHjZHox6fmPhBpI7T0QjA==",
+     "hash": "vLY2+ASEtsWPfqhPe5G5yvpsUMTsCZIwbml2RoGr8Jl9HmGEfwDv1RwBEJc5ljtz9Q7152kHaIKFD/RuxfY3WQ==",
      "signedIn": true
     },
     "/verify-email": {
-     "hash": "yKwVs613lecPm6hHJduSPF5cuxBMMFT647PCFE3fjSqXqBMVob1OIhWkPBuOHj+sxqZ0OHHjppTK0kqefDymCA==",
+     "hash": "sl1jFbon2lXOKAAhnP9v31APOTFNWXivub8riYmxZi0Dxzluwc5wq0so8yMTR/n1vFzEs+6tWDAY+jH/hMOn5A==",
      "signedIn": false
     }
    },
    "files": {
+    "/_next/static/07XZVtIeWbX4LZWdG3ZVT/_buildManifest.js": "p6gJ8V7hBKr/6lv4t0YsQduURNrVU5Uyo5iSlP+jydYzGuX8ORZpg5i8fBgcQ30zpUBlLHha7aAZkBRqiuwxrw==",
+    "/_next/static/07XZVtIeWbX4LZWdG3ZVT/_clientMiddlewareManifest.js": "OVNrfphAkjOaJKQotUzfPprGPUGVX7V97OZ4aLtZzs3pHwaZ636DYB/GDosao5R31roTAgy63I52Z/DYnM5bVA==",
+    "/_next/static/07XZVtIeWbX4LZWdG3ZVT/_ssgManifest.js": "rONNa/R3/ZJDCTjA4sG3vb28pRqvK3uay3AC861Feif8Qufup67GXK0sdhqofForYStOQO4d4B8Qjv5D4H8CyA==",
     "/_next/static/chunks/0-n-fzdouk2d7.js": "Ni2qG/1cAgcblqR7A+2zjex4QAgycQ2xC+vvRs/Ld8ni7zODCnhY7fHfHDHp5Uq505XN+dU66XJStuNWYOJ2BQ==",
     "/_next/static/chunks/0-v29c_gmr_7f.js": "MfaJcn7pv/Ek0cmxkez6IvT7opyJVSmRsMx6jHbZhkdkLAHDyUM5aFkrG91Ck2ItHUh2EDPmc6s0Oiies9rGGA==",
     "/_next/static/chunks/01oj42eigkp5s.js": "Q+BA7tqShRRakIFI3q9HoXIWlw+4YGUXPVRqYAeWH7thrRewKM5NUlpr8hwZPhrSUB9QjvjWIqqnEXZP15Izjw==",
@@ -211,9 +214,6 @@
     "/_next/static/chunks/43us6h2lqud09.js": "jhbg+D/Z4/0/vziB7nN/6DUTojjz623TPUokBlZgkcQqkWV6O17CnXiqoO681Ichn2N5XjpyimULOc/ghpbBIg==",
     "/_next/static/chunks/449z3cft7c_jt.js": "wTp641gWLD6LPvh2slIeeiOfAdXu8dSndDvBwVORl/2uz0lnNp7J0s2jM3OO5rEgqybXwQyaLOUwWU/uKfLPeg==",
     "/_next/static/chunks/turbopack-2u1d16houkiyo.js": "PqV+kpCXimuNLX4M7giidvtlHrLgO4GKy0vOLr6dmqM/1EXztvfkSvic6r/Co0lx+m6qsFzs0ds/1DgUl66SlA==",
-    "/_next/static/ejPN7Iqc0fGNAxtxgH8EE/_buildManifest.js": "p6gJ8V7hBKr/6lv4t0YsQduURNrVU5Uyo5iSlP+jydYzGuX8ORZpg5i8fBgcQ30zpUBlLHha7aAZkBRqiuwxrw==",
-    "/_next/static/ejPN7Iqc0fGNAxtxgH8EE/_clientMiddlewareManifest.js": "OVNrfphAkjOaJKQotUzfPprGPUGVX7V97OZ4aLtZzs3pHwaZ636DYB/GDosao5R31roTAgy63I52Z/DYnM5bVA==",
-    "/_next/static/ejPN7Iqc0fGNAxtxgH8EE/_ssgManifest.js": "rONNa/R3/ZJDCTjA4sG3vb28pRqvK3uay3AC861Feif8Qufup67GXK0sdhqofForYStOQO4d4B8Qjv5D4H8CyA==",
     "/_next/static/media/inter_latin_wght_normal-s.p.0gsaq8ukbf34m.woff2": "ms7D56QRoettByw3c7sU5ap02F0zRnTsD7AYt5NxdNW2ErdWss56o5k9Md/hclFueq7HnH3SCerF/RXZrqB36Q==",
     "/_next/static/media/jetbrains_mono_latin_wght_normal-s.p.2rmhnsrc80fag.woff2": "Dqzv99q7Yq9APNb6BvD8qk3g6IZYsdeBzNkPWFlvlFZo6ZvuG7+0dHiBYMRZreTJQPly/CmK+CKVwmJmPgSa/Q==",
     "/_next/static/media/plus_jakarta_sans_latin_wght_normal-s.p.1nsast9qgxif8.woff2": "e8grHOOkQZRncWYoDthk+aOJp9bo32MNtCyhHvQr5BYDxT1rVHcd2QTlXnP0BIVxphZzkCgX2y4bSliEjGsM9A=="
