@@ -1,11 +1,14 @@
 {
   "name": "@quantaseal/cli",
-  "version": "1.1.0",
+  "version": "1.5.0",
   "description": "QuantaSeal CLI - Quantum-safe encryption from the command line",
   "main": "bin/quantaseal.js",
   "bin": {
     "quantaseal": "bin/quantaseal.js",
     "qs": "bin/quantaseal.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
   },
   "keywords": [
     "quantum-safe",

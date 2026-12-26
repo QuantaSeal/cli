@@ -8,8 +8,12 @@ const os = require('os');
 const path = require('path');
 const fs = require('fs');
 const { URL } = require('url');
+const { connectorServer, makeRule } = require('./connector');
+const { CONSOLE_URL, checkConsole, publishedReleases } = require('./console-check');
+const privateData = require('./private-data');
+const privateVault = require('./private-vault');
 
-const VERSION = '1.1.0';
+const VERSION = '1.5.0';
 const DEFAULT_API_URL = 'https://api.quantaseal.io';
 const CONFIG_FILE = path.join(os.homedir(), '.quantaseal', 'config.json');
 
@@ -40,7 +44,8 @@ function getConfig() {
     process.env.QUANTASHIELD_API_KEY ||
     fileCfg.apiKey ||
     '';
-  return { apiUrl, apiKey };
+  const vaultKey = process.env.QUANTASEAL_VAULT_KEY || fileCfg.vaultKey || '';
+  return { apiUrl, apiKey, vaultKey };
 }
 
 function apiRequest(method, path, body = null) {
@@ -100,11 +105,13 @@ function requireApiKey() {
   }
 }
 
+function fail(message) {
+  throw new Error(message);
+}
+
 function checkSuccess(res, label) {
-  if (!res.data || res.status >= 400) {
-    const msg = res.data?.error?.message || res.data?.detail || `HTTP ${res.status}`;
-    console.error(`❌ ${label} failed: ${msg}`);
-    process.exit(1);
+  if (res.status >= 400 || (!res.data && res.status !== 204)) {
+    fail(`${label} failed: ${res.data?.error?.message || res.data?.detail || `HTTP ${res.status}`}`);
   }
 }
 
@@ -135,6 +142,7 @@ async function cmdConfig(args) {
     const { apiUrl, apiKey } = getConfig();
     console.log(`Base URL: ${apiUrl}`);
     console.log(`API Key:  ${apiKey ? apiKey.slice(0, 12) + '...' : '(not set)'}`);
+    console.log(`Vault key: ${getConfig().vaultKey ? '(set)' : '(not set)'}`);
     console.log(`Config file: ${CONFIG_FILE}`);
   } else if (sub === 'clear') {
     saveConfigFile({});
@@ -170,8 +178,16 @@ async function cmdStatus() {
   console.log(`Config:  ${CONFIG_FILE}`);
 }
 
+const READABLE = '--readable-by-quantaseal';
+
+const localKey = (args) => (args.includes(READABLE) ? '' : getConfig().vaultKey);
+
+function requireVaultKey() {
+  const { vaultKey } = getConfig();
+  return vaultKey || fail('This was encrypted with a vault key. Run: quantaseal vault use-key');
+}
+
 async function cmdEncrypt(args) {
-  requireApiKey();
   const text = getArg(args, '--text') || getArg(args, '-t');
   const file = getArg(args, '--file');
   if (!text && !file) {
@@ -180,22 +196,31 @@ async function cmdEncrypt(args) {
     process.exit(1);
   }
 
-  const plaintext = text || fs.readFileSync(file, 'utf8').trim();
   const outFile = getArg(args, '--out');
-  const algorithm = getArg(args, '--algorithm') || 'ML-KEM-768';
+  const vaultKey = localKey(args);
+  let envelope;
+  let how;
+  if (vaultKey) {
+    const sealed = privateData.sealData(vaultKey, text ? Buffer.from(text) : fs.readFileSync(file));
+    const key_id = privateVault.vaultKeyId(vaultKey);
+    envelope = { format: privateData.FORMAT, key_id, data: sealed.toString('base64') };
+    how = 'on this computer with your vault key, AES-256-GCM';
+  } else {
+    requireApiKey();
+    const plaintext = text || fs.readFileSync(file, 'utf8').trim();
+    const res = await apiRequest('POST', '/api/v2/encryption/encrypt', {
+      plaintext: Buffer.from(plaintext, 'utf8').toString('base64'),
+      algorithm: getArg(args, '--algorithm') || 'ML-KEM-768',
+    });
+    checkSuccess(res, 'Encrypt');
+    envelope = res.data.data.envelope;
+    how = `algorithm: ${res.data.data.encryption_metadata?.algorithm}`;
+  }
 
-  const plaintextB64 = Buffer.from(plaintext, 'utf8').toString('base64');
-  const res = await apiRequest('POST', '/api/v2/encryption/encrypt', {
-    plaintext: plaintextB64,
-    algorithm,
-  });
-  checkSuccess(res, 'Encrypt');
-
-  const { envelope, encryption_metadata } = res.data.data;
   const envelopeJson = JSON.stringify(envelope, null, 2);
   if (outFile) {
     fs.writeFileSync(outFile, envelopeJson);
-    console.log(`✅ Encrypted → ${outFile}  (algorithm: ${encryption_metadata?.algorithm})`);
+    console.log(`✅ Encrypted → ${outFile}  (${how})`);
     console.log(`   Decrypt with: quantaseal decrypt --file ${outFile}`);
   } else {
     console.log(envelopeJson);
@@ -203,7 +228,6 @@ async function cmdEncrypt(args) {
 }
 
 async function cmdDecrypt(args) {
-  requireApiKey();
   const text = getArg(args, '--text') || getArg(args, '-t');
   const file = getArg(args, '--file');
   if (!text && !file) {
@@ -222,13 +246,26 @@ async function cmdDecrypt(args) {
     process.exit(1);
   }
 
+  const outFile = getArg(args, '--out');
+  const show = (data) => {
+    if (!outFile) return console.log(data.toString('utf8'));
+    fs.writeFileSync(outFile, data, { mode: 0o600 });
+    return console.log(`✅ Decrypted → ${outFile}`);
+  };
+  if (envelope?.format === privateData.FORMAT) {
+    const sealed = Buffer.from(String(envelope.data), 'base64');
+    show(privateData.openData(requireVaultKey(), sealed).data);
+    return;
+  }
+
+  requireApiKey();
   const res = await apiRequest('POST', '/api/v2/encryption/decrypt', {
     envelope,
     verify_signature: true,
   });
   checkSuccess(res, 'Decrypt');
   const { plaintext, signature_valid } = res.data.data;
-  console.log(Buffer.from(plaintext, 'base64').toString('utf8'));
+  show(Buffer.from(plaintext, 'base64'));
   if (process.stderr.isTTY) {
     console.error(`(signature_valid: ${signature_valid})`);
   }
@@ -242,12 +279,14 @@ async function cmdSign(args) {
     console.error('Usage: quantaseal sign --text "data to sign" [--out sig.json]');
     process.exit(1);
   }
+  const salt = localKey(args) ? crypto.randomBytes(32) : undefined;
+  const message = Buffer.from(text, 'utf8');
   const res = await apiRequest('POST', '/api/v2/encryption/sign', {
-    data: Buffer.from(text, 'utf8').toString('base64'),
+    data: (salt ? privateData.digestToSign(message, salt) : message).toString('base64'),
   });
   checkSuccess(res, 'Sign');
   const { signature, hmac_signature, public_key, algorithm } = res.data.data;
-  const bundle = { data: text, signature, hmac_signature, public_key, algorithm };
+  const bundle = { data: text, signature, hmac_signature, public_key, algorithm, salt: salt?.toString('base64') };
   if (outFile) {
     fs.writeFileSync(outFile, JSON.stringify(bundle, null, 2));
     console.log(`✅ Signed → ${outFile}  (algorithm: ${algorithm})`);
@@ -260,24 +299,27 @@ async function cmdSign(args) {
 async function cmdVerify(args) {
   requireApiKey();
   const sigFile = getArg(args, '--signature-file');
-  let text, signature, hmac_signature, public_key;
+  let text, signature, hmac_signature, public_key, salt;
   if (sigFile) {
     const bundle = JSON.parse(fs.readFileSync(sigFile, 'utf8'));
-    ({ data: text, signature, hmac_signature, public_key } = bundle);
+    ({ data: text, signature, hmac_signature, public_key, salt } = bundle);
   } else {
     text = getArg(args, '--text') || getArg(args, '-t');
     signature = getArg(args, '--signature') || getArg(args, '-s');
     hmac_signature = getArg(args, '--hmac-signature');
     public_key = getArg(args, '--public-key');
+    salt = getArg(args, '--salt');
   }
   if (!text || !signature || !hmac_signature || !public_key) {
     console.error('Usage: quantaseal verify --signature-file sig.json');
-    console.error('       quantaseal verify --text "data" --signature "..." --hmac-signature "..." --public-key "..."');
-    console.error('(verification requires all four values that `quantaseal sign` returned - it is not enough to pass just the signature)');
+    console.error('       quantaseal verify --text "data" --signature "..." --hmac-signature "..." --public-key "..." [--salt "..."]');
+    console.error('(verification requires all the values that `quantaseal sign` returned - it is not enough to pass just the signature)');
     process.exit(1);
   }
+  const message = Buffer.from(text, 'utf8');
+  const signed = salt ? privateData.digestToSign(message, Buffer.from(salt, 'base64')) : message;
   const res = await apiRequest('POST', '/api/v2/encryption/verify', {
-    data: Buffer.from(text, 'utf8').toString('base64'),
+    data: signed.toString('base64'),
     signature,
     hmac_signature,
     public_key,
@@ -291,14 +333,179 @@ async function cmdVerify(args) {
   }
 }
 
+function askFor(question) {
+  const rl = readline.createInterface({ input: process.stdin, output: process.stderr });
+  return new Promise((resolve) => {
+    rl.question(question, (answer) => {
+      rl.close();
+      resolve(answer.trim());
+    });
+  });
+}
+
+async function vaultStatus() {
+  const res = await apiRequest('GET', '/api/v2/vault/private');
+  checkSuccess(res, 'Vault status');
+  return res.data.data;
+}
+
+const MANIFEST_PATH = '/api/v2/vault/private/manifest';
+
+function rememberVersion(keyId, version) {
+  const cfg = loadConfigFile();
+  if (cfg.vaultVersions?.[keyId] === version) return;
+  saveConfigFile({ ...cfg, vaultVersions: { ...cfg.vaultVersions, [keyId]: version } });
+}
+
+async function readManifest() {
+  const { vaultKey } = getConfig();
+  const res = await apiRequest('GET', MANIFEST_PATH);
+  checkSuccess(res, 'Vault list check');
+  const keyId = privateVault.vaultKeyId(vaultKey);
+  const seen = loadConfigFile().vaultVersions?.[keyId] || 0;
+  if (!res.data.data) {
+    if (seen) fail('The server no longer returns the sealed vault list.');
+    return null;
+  }
+  const manifest = privateVault.openManifest(vaultKey, res.data.data);
+  if (manifest.version < seen) fail('The server returned an older list of this vault.');
+  rememberVersion(keyId, manifest.version);
+  return manifest;
+}
+
+async function recordChange(payload, deleted = false) {
+  const { vaultKey } = getConfig();
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const current = await readManifest();
+    if (!current) fail('The server did not return the sealed list of this vault.');
+    const next = privateVault.changedManifest(current, payload.item_id, payload.revision, deleted);
+    const res = await apiRequest('PUT', MANIFEST_PATH, privateVault.manifestWrite(vaultKey, next));
+    if (res.status === 409) continue;
+    checkSuccess(res, 'Vault list update');
+    rememberVersion(privateVault.vaultKeyId(vaultKey), next.version);
+    return;
+  }
+  fail('The vault is being changed by others. Try again in a moment.');
+}
+
+async function vaultRows() {
+  const res = await apiRequest('GET', '/api/v2/vault/entries');
+  checkSuccess(res, 'Vault list');
+  return res.data.data || [];
+}
+
+async function vaultRow(id) {
+  const row = (await vaultRows()).find((entry) => entry.id === id);
+  if (!row) fail('There is no active vault entry with this ID.');
+  return row;
+}
+
+function labelled(row, manifest) {
+  if (!row.is_private) return row;
+  try {
+    const { name, type, metadata } = privateVault.openLabel(getConfig().vaultKey, row.private_label);
+    const problem = privateVault.entryProblem(manifest, row.id, row.private_label);
+    return { ...row, name, credential_type: type, connector: metadata?.connector, problem };
+  } catch (err) {
+    return { ...row, problem: err.message };
+  }
+}
+
+async function vaultEntries() {
+  if (!getConfig().vaultKey) return { entries: await vaultRows(), missing: [] };
+  const before = await readManifest();
+  const entries = (await vaultRows()).map((row) => labelled(row, before));
+  const returned = new Set(entries.map((entry) => privateVault.itemIdOf(entry.id)));
+  const gone = Object.keys(before?.items || {}).filter((id) => !returned.has(id));
+  const after = gone.length > 0 ? await readManifest() : null;
+  return { entries, missing: gone.filter((id) => Object.hasOwn(after?.items || {}, id)) };
+}
+
+async function sealBody(label, plaintext) {
+  const { vaultKey } = getConfig();
+  if (vaultKey) {
+    return {
+      private_payload: privateVault.seal(vaultKey, label, plaintext),
+      write_proof: privateVault.writeProof(vaultKey),
+    };
+  }
+  if ((await vaultStatus()).mode === 'private') {
+    console.error('❌ This account has a private vault and this computer has no vault key. Nothing was sent.');
+    console.error('   Run: quantaseal vault use-key | vault join');
+    process.exit(1);
+  }
+  return { name: label.name, credential_type: label.type, plaintext };
+}
+
+async function unsealEntry(id) {
+  const { vaultKey } = getConfig();
+  const manifest = vaultKey ? await readManifest() : null;
+  const res = await apiRequest('POST', `/api/v2/vault/unseal/${id}`);
+  checkSuccess(res, 'Vault unseal');
+  const { private_payload: payload, plaintext, ...data } = res.data.data;
+  if (!payload) return { ...data, secret: plaintext, label: null };
+  if (!vaultKey) fail('This is a private entry. Your vault key is needed: quantaseal vault use-key');
+  const secret = privateVault.open(vaultKey, payload);
+  const problem = privateVault.entryProblem(manifest, id, payload);
+  if (problem) fail(problem);
+  return { ...data, secret, payload, label: privateVault.openLabel(vaultKey, payload) };
+}
+
+function rememberVaultKey(vaultKey) {
+  saveConfigFile({ ...loadConfigFile(), vaultKey });
+  console.log(`✅ Vault key ${privateVault.vaultKeyId(vaultKey)} is ready on this computer (${CONFIG_FILE})`);
+}
+
+async function vaultUseKey() {
+  const vaultKey = await askFor('Vault key from the recovery kit: ');
+  const status = await vaultStatus();
+  if (privateVault.vaultKeyId(vaultKey) !== status.key_id) {
+    console.error('❌ This is not the vault key of this account.');
+    process.exit(1);
+  }
+  rememberVaultKey(vaultKey);
+}
+
+async function vaultJoin() {
+  const code = await askFor('Access code: ');
+  const res = await apiRequest('POST', '/api/v2/vault/private/invites/claim', {
+    invite_id: privateVault.accessCodeId(code),
+  });
+  checkSuccess(res, 'Access code');
+  rememberVaultKey(privateVault.openAccessCode(code, res.data.data));
+}
+
+async function vaultMakePrivate(id) {
+  if (!id || !getConfig().vaultKey) {
+    console.error('Usage: quantaseal vault make-private <entry-id> (needs a vault key on this computer)');
+    process.exit(1);
+  }
+  const row = await vaultRow(id);
+  if (row.is_private) fail('This entry is private already.');
+  const { secret } = await unsealEntry(id);
+  const label = { name: row.name, type: row.credential_type, metadata: row.metadata || {} };
+  const body = await sealBody(label, secret);
+  const res = await apiRequest('POST', `/api/v2/vault/rotate/${id}`, body);
+  checkSuccess(res, 'Vault make-private');
+  await recordChange(body.private_payload);
+  console.log(`✅ ${row.name} is private now. New entry ID: ${res.data.data.new_entry_id}`);
+}
+
 async function cmdVault(args) {
   requireApiKey();
   const subcommand = args[0];
 
   if (subcommand === 'list' || !subcommand) {
-    const res = await apiRequest('GET', '/api/v2/vault/entries');
-    checkSuccess(res, 'Vault list');
-    const entries = res.data.data || [];
+    const { entries, missing } = await vaultEntries();
+    if (missing.length > 0) {
+      console.error(`⚠️  ${missing.length} entry(ies) on your sealed list were not returned:`);
+      for (const id of missing) console.error(`   ${id}`);
+      console.error('   They were deleted without your vault key, left out by the server,');
+      console.error('   or this API key is limited to other entries.');
+    }
+    for (const e of entries.filter((entry) => entry.problem)) {
+      console.error(`⚠️  Do not use ${e.id}: ${e.problem}`);
+    }
     if (entries.length === 0) {
       console.log('No vault entries.');
       return;
@@ -334,13 +541,10 @@ async function cmdVault(args) {
       });
     }
 
-    const res = await apiRequest('POST', '/api/v2/vault/seal', {
-      name,
-      credential_type: type,
-      plaintext,
-      ttl_days: parseInt(ttl, 10),
-    });
+    const body = await sealBody({ name, type, metadata: {} }, plaintext);
+    const res = await apiRequest('POST', '/api/v2/vault/seal', { ...body, ttl_days: parseInt(ttl, 10) });
     checkSuccess(res, 'Vault seal');
+    if (body.private_payload) await recordChange(body.private_payload);
     const entry = res.data.data;
     console.log(`✅ Sealed`);
     console.log(`   Entry ID:  ${entry.entry_id}`);
@@ -358,10 +562,8 @@ async function cmdVault(args) {
       console.error('Usage: quantaseal vault unseal <entry-id>');
       process.exit(1);
     }
-    const res = await apiRequest('POST', `/api/v2/vault/unseal/${id}`);
-    checkSuccess(res, 'Vault unseal');
-    const { plaintext, last_accessed_at } = res.data.data;
-    console.log(JSON.stringify(plaintext, null, 2));
+    const { secret, last_accessed_at } = await unsealEntry(id);
+    console.log(JSON.stringify(secret, null, 2));
     if (process.stderr.isTTY && last_accessed_at) {
       console.error(`(previously accessed: ${last_accessed_at})`);
     }
@@ -371,8 +573,10 @@ async function cmdVault(args) {
       console.error('Usage: quantaseal vault delete <entry-id>');
       process.exit(1);
     }
+    const row = getConfig().vaultKey ? await vaultRow(id) : null;
     const res = await apiRequest('DELETE', `/api/v2/vault/entries/${id}`);
     checkSuccess(res, 'Vault delete');
+    if (row?.private_label) await recordChange(row.private_label, true);
     console.log(`✅ Vault entry ${id} deleted`);
   } else if (subcommand === 'rotate') {
     const id = args[1] || getArg(args, '--id');
@@ -383,11 +587,115 @@ async function cmdVault(args) {
     const res = await apiRequest('POST', `/api/v2/vault/rotate/${id}`);
     checkSuccess(res, 'Vault rotate');
     console.log(`✅ Rotated vault entry ${id}`);
-    console.log(`   New entry ID: ${res.data.data?.new_entry_id}`);
-    console.log(`   Old entry ID is now retired: ${res.data.data?.old_entry_id}`);
-  } else {
-    console.error('Usage: quantaseal vault <list|seal|unseal|delete|rotate>');
+    const { new_entry_id: newId, old_entry_id: oldId } = res.data.data;
+    if (newId === oldId) {
+      console.log('   The entry keeps its ID.');
+    } else {
+      console.log(`   New entry ID: ${newId}`);
+      console.log(`   Old entry ID is now retired: ${oldId}`);
+    }
+  } else if (subcommand === 'status') {
+    const status = await vaultStatus();
+    console.log(`Mode:             ${status.mode}`);
+    console.log(`Vault key id:     ${status.key_id || '(not set up yet)'}`);
+    console.log(`Private entries:  ${status.private_entries}`);
+    console.log(`Readable entries: ${status.readable_entries}`);
+  } else if (subcommand === 'init') {
+    console.error('❌ The vault key is created in the console, under Vault. Then run: quantaseal vault use-key');
     process.exit(1);
+  } else if (subcommand === 'use-key') {
+    await vaultUseKey();
+  } else if (subcommand === 'join') {
+    await vaultJoin();
+  } else if (subcommand === 'make-private') {
+    await vaultMakePrivate(args[1]);
+  } else {
+    console.error(
+      'Usage: quantaseal vault <list|seal|unseal|delete|rotate|status|use-key|join|make-private>'
+    );
+    process.exit(1);
+  }
+}
+
+function connectorToken() {
+  const given = process.env.QUANTASEAL_CONNECTOR_TOKEN;
+  if (given && given.length < 32) fail('QUANTASEAL_CONNECTOR_TOKEN is shorter than 32 characters.');
+  if (given) return given;
+  const cfg = loadConfigFile();
+  if (cfg.connectorToken) return cfg.connectorToken;
+  const token = `qsc_${crypto.randomBytes(32).toString('hex')}`;
+  saveConfigFile({ ...cfg, connectorToken: token });
+  return token;
+}
+
+const listArg = (args, flag, fallback = '') =>
+  (getArg(args, flag) || fallback).split(',').map((item) => item.trim()).filter(Boolean);
+
+async function connectorAllow(id, args) {
+  const { vaultKey } = getConfig();
+  const rule = makeRule({
+    address: getArg(args, '--address'),
+    methods: listArg(args, '--methods', 'GET').map((method) => method.toUpperCase()),
+    paths: listArg(args, '--paths', '/'),
+    login: getArg(args, '--login') || 'bearer',
+    header: getArg(args, '--header')?.toLowerCase(),
+    forward: listArg(args, '--forward').map((name) => name.toLowerCase()),
+    tokenUrl: getArg(args, '--token-url'),
+    scope: getArg(args, '--scope'),
+  });
+  const { label, secret, payload } = await unsealEntry(id);
+  if (!label) fail('The connector works with private entries. Run: quantaseal vault make-private <entry-id>');
+  const metadata = { ...label.metadata, connector: rule };
+  const changed = privateVault.seal(vaultKey, { ...label, metadata }, secret, payload);
+  const res = await apiRequest('POST', `/api/v2/vault/rotate/${id}`, {
+    private_payload: changed,
+    write_proof: privateVault.writeProof(vaultKey),
+  });
+  checkSuccess(res, 'Connector rule');
+  await recordChange(changed);
+  console.log(`✅ ${label.name}: ${rule.methods.join(', ')} to ${rule.address} on ${rule.paths.join(', ')}`);
+}
+
+async function connectorList() {
+  const { entries } = await vaultEntries();
+  const ready = entries.filter((entry) => entry.connector && !entry.problem);
+  if (ready.length === 0) console.log('No entry has a connector rule yet.');
+  for (const { id, name, connector } of ready) {
+    console.log(`${id}  ${name}  ${connector.methods.join(',')} ${connector.address} ${connector.paths.join(',')}`);
+  }
+}
+
+async function connectorStart(port) {
+  const open = async (id) => {
+    const { label, secret, payload } = await unsealEntry(id);
+    return { rule: label?.metadata?.connector, secret, revision: payload?.revision };
+  };
+  const log = (line) => console.log(JSON.stringify(line));
+  const server = connectorServer({ open, token: connectorToken(), log });
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, '127.0.0.1', resolve);
+  });
+  console.error(`✅ Connector listening on http://127.0.0.1:${server.address().port}`);
+  console.error('   Its token: quantaseal connector token');
+}
+
+async function cmdConnector(args) {
+  const subcommand = args[0];
+  if (subcommand === 'token') {
+    console.log(connectorToken());
+    return;
+  }
+  requireApiKey();
+  if (!getConfig().vaultKey) fail('The connector needs your vault key. Run: quantaseal vault use-key');
+  if (subcommand === 'allow' && args[1] && getArg(args, '--address')) {
+    await connectorAllow(args[1], args);
+  } else if (subcommand === 'list') {
+    await connectorList();
+  } else if (subcommand === 'start') {
+    await connectorStart(parseInt(getArg(args, '--port') || '8620', 10));
+  } else {
+    fail('Usage: quantaseal connector <allow <entry-id> --address https://...|list|start|token>');
   }
 }
 
@@ -562,6 +870,28 @@ function getArg(args, flag) {
   return null;
 }
 
+async function cmdVerifyConsole(args) {
+  const origin = new URL(getArg(args, '--address') ?? CONSOLE_URL).origin;
+  const list = getArg(args, '--list');
+  const releases = list
+    ? JSON.parse(fs.readFileSync(list, 'utf8')).releases
+    : await publishedReleases();
+  const { release, newest, problems } = await checkConsole(origin, releases);
+  if (problems.length) {
+    problems.forEach((problem) => console.error(`   ${problem}`));
+    throw new Error(
+      `${origin} does not match the published console. Do not sign in or type a vault key there. ` +
+        'A release may be rolling out: try again in 15 minutes, then write to security@quantaseal.io.'
+    );
+  }
+  const pages = Object.keys(release.pages).length;
+  const files = Object.keys(release.files).length;
+  console.log(`✅ ${origin} matches release ${release.release} of ${release.published}`);
+  console.log(`   ${pages} pages and ${files} files are the same as published.`);
+  if (!newest) console.log('   ⚠ This is not the newest published release.');
+  console.log('   This covers what was sent to this computer now, not to other people or browsers.');
+}
+
 function printUsage() {
   console.log(`
 QuantaSeal CLI v${VERSION}
@@ -578,17 +908,36 @@ Configuration:
 Core:
   health                            Check API health
   status                            Show CLI configuration
-  encrypt --text <text> --out <f>   Encrypt plaintext (ML-KEM-768), save envelope
-  decrypt --file <envelope.json>    Decrypt (needs the full envelope from encrypt)
+  encrypt --text <text> --out <f>   Encrypt text, or a file with --file, and save the envelope
+  decrypt --file <envelope.json>    Decrypt (needs the full envelope from encrypt) [--out <f>]
   sign --text <data> --out <f>      Sign data (ML-DSA-65), save bundle
   verify --signature-file <f>       Verify a bundle produced by sign
 
+  With a vault key on this computer, encrypt and decrypt work here and send nothing, and sign
+  sends a salted digest and not the data. ${READABLE} turns that off for one call.
+
 Vault:
   vault list                        List all sealed credentials
-  vault seal --name --type          Seal a new credential (max TTL 24h)
+  vault seal --name --type          Seal a new credential (1 day, or --ttl-days up to 90)
   vault unseal <entry-id>           Retrieve a sealed credential
   vault rotate <entry-id>           Re-seal existing value under a fresh key
   vault delete <entry-id>           Delete a vault entry
+  vault status                      Show whether the vault is private and which key it uses
+  vault use-key                     Use the vault key from a recovery kit on this computer
+  vault join                        Get the vault key with a one-time access code
+  vault make-private <entry-id>     Encrypt an older entry on this computer
+
+Connector (runs on your side: QuantaSeal sees neither the login nor the traffic):
+  connector allow <entry-id> --address https://api.example.com
+      [--methods GET,POST] [--paths /v1] [--login bearer|basic|header|oauth2]
+      [--header X-API-Key] [--token-url https://...] [--scope ...] [--forward X-Version]
+                                    Say where and how this login may be used
+  connector list                    Entries the connector may use
+  connector start [--port 8620]     Accept requests on this computer only
+  connector token                   Show the token your apps send to the connector
+
+Console:
+  verify-console                    Compare the web console with the published hashes
 
 Integrations:
   integrations list                 List all integrations
@@ -608,6 +957,8 @@ Audit:
 Environment:
   QUANTASEAL_API_URL      API base URL (default: ${DEFAULT_API_URL})
   QUANTASEAL_API_KEY      API key for authentication
+  QUANTASEAL_VAULT_KEY    Vault key, for a server without a config file
+  QUANTASEAL_CONNECTOR_TOKEN  Connector token of at least 32 characters
 
 Frameworks: ${FRAMEWORKS.join(', ')}
 `);
@@ -653,6 +1004,12 @@ async function main() {
       case 'vault':
         await cmdVault(args.slice(1));
         break;
+      case 'connector':
+        await cmdConnector(args.slice(1));
+        break;
+      case 'verify-console':
+        await cmdVerifyConsole(args.slice(1));
+        break;
       case 'integrations':
         await cmdIntegrations(args.slice(1));
         break;
@@ -668,7 +1025,7 @@ async function main() {
         process.exit(1);
     }
   } catch (err) {
-    console.error(`Error: ${err.message}`);
+    console.error(`❌ ${err.message}`);
     process.exit(1);
   }
 }
