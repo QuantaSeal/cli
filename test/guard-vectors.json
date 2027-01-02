@@ -1,0 +1,96 @@
+{
+  "vault_key": "qsvk1_000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f_630dcd29",
+  "agent_id": "11111111-1111-4111-8111-111111111111",
+  "approval_id": "22222222-2222-4222-8222-222222222222",
+  "batch_id": "33333333-3333-4333-8333-333333333333",
+  "revision": 3,
+  "policy": {
+    "name": "Support helper",
+    "token": "3b4063354d731f739f6b6a70888416866a697af37e43e6cb11ac33e609c88906",
+    "per_hour": 200,
+    "access": [
+      {
+        "entry": "00000000-0000-4000-8000-000000000001",
+        "name": "Payments",
+        "rules": [
+          {
+            "decide": "ask",
+            "methods": [
+              "POST"
+            ],
+            "paths": [
+              "/v1/refunds"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sealed_policy": {
+    "v": 2,
+    "alg": "AES-256-GCM",
+    "kdf": "HKDF-SHA-512",
+    "key_id": "e9b832e0545cd371826d1078fde3b644",
+    "salt": "7sAj2BuS2yTs3Ir+3VPQd+W56qW9w9COGG1ievn0q1Q=",
+    "content": {
+      "nonce": "u61pksVSy6aGt39X",
+      "ciphertext": "Zs1WjXb7bIXlwWfweH1Srwo5kOUiuFzc8MDjD5DeWEXaa5E4TOapfWLbjhgrWmGbca9NgpznPLoWeYE73RIMA2Sdal1ZyKIXjHtrR9sphUU1/FaUgTJLc5w4H7oW3q3eVecAm+W7j6jTFkSxafbHmC45VYTptRZt6bbLAZ+ySUMuAWOol/8PrsOETLNebUU2+mAiuGMV7Y5KaGYfDXF/eMKvi+G4eokxPl/bRYO3JA0xOWiPQkc7sUCKBV+JnZO1Nt7AIn/X/C7K0IZWYAXkb8WC1/3SEPDukEap+phVjGMq4FQnp9MNHVBofyVPT/QA5ksyn6hGjaI9LqU5THg14DteMut2YnFr/cAFUdd6TH7BWNHcJ3G4fDV5B5Bfc/bXrm0krgdAxQakBLIRHOtD6L98JC3xChIYOPhfc4JJ7WyxeSgBh0qsdajtQIstY5NNeOjhihzSwYx5SSX+nA+djv64pTTopY7gFi7V1My+LrzcyQuVl5Fx+JweTfKJcM3nKk5wxtCPCNZZpTLU7aNNJgu+qqfviSK63WKkAIwxxCxI+kWc3ZuMDhYqQcK9yE1IkstVBxyMygnkO6xt+zV/uHbtL4T+ZlgoM19jMtQxRa3jkc7lVrRQ4v0DbrbDcyxQDUvAw7pbVaiN4LXbpN0mvfrbwi81ATKDHU2/UM5Q3WmAuID35w4Ky6qF0Uz02iS3"
+    }
+  },
+  "request": {
+    "entry": "00000000-0000-4000-8000-000000000001",
+    "method": "POST",
+    "address": "https://payments.example",
+    "path": "/v1/refunds?x=1",
+    "headers": [
+      [
+        "content-type",
+        "application/json"
+      ],
+      [
+        "7",
+        "seven"
+      ]
+    ],
+    "body": "{\"amount\":9000,\"note\":\"café ‮\"}",
+    "reason": "Order 7 was lost",
+    "name": "Payments"
+  },
+  "sealed_request": {
+    "v": 2,
+    "alg": "AES-256-GCM",
+    "kdf": "HKDF-SHA-512",
+    "key_id": "e9b832e0545cd371826d1078fde3b644",
+    "salt": "ZPOW7JbqjfDeA2rlbaao1mfWWdMFi9OpkrmTCfmT8Gk=",
+    "content": {
+      "nonce": "StK1jxL7oFzeBeAO",
+      "ciphertext": "kME9Us9ei+cfDNiMBGy2PAuZvSNl9KQ2iK2DydQ5d65wshwVO5IZJIuorGeUH/2WKSb4PUyJ2HdxOKSUqgElXa+T3yHnnpHp96cC34bnzml2hdKpnnS6nrjw5CW+EuU+YqJlcztyjC7qea6ad5gye+7ytUn+UqJepguWCCjTQX4PwSu64swpoVGreSz18Pw1xj9GM87Qt5f1dpeAZflX4ZBgYzGEpzhN/5MLrarIvN5EoE20O4xLSqv7jqq7f8uEYNA+/+jR0deWFi03em3bdFSoFC1RUQC0GypsII7WzHeS2sTGpUkCr9YS516lwfZmOGwUOmcV7eCpbxUBDJ5962DTsT7ye1i0UHwaj+Ms0Z3fJY+gMLLJT58TNwh5tFuSsAJNI9rqd0GA9eZghZssNzdE8baSsUThAK35v/NVmYq8ytSeZHZISs0szAaTs0duSLplBp9EocxDdsV1709ys7K2U/+Fz4BZNWOk/nELAHY8R7OvXj9CT+wwSGUSNppUDTGyL2qhBYIe1S3JzZYjb/4xVwX+7xdHfMKDSV806gBU+Dgw6pFmfvE7fW+6glAOx1XDKQAkJ0nz2pMwKw6XFpsqS4XTRA494DgyF33S+ogac4ktDEYJM2Epmh2BDb3BLKCfwA7AJokx65k4dV/MU/5JrAlFFqsBSSOmDO8+6vnkPTJhD1430xE3v+McrAtA"
+    }
+  },
+  "digest": "19827e50503332d09144aa83eca8c67a51227f184262c76cfcf321b235ea3ba1",
+  "proofs": {
+    "approved": "d1be9166d24b7a1a72281ca62f60b6fb93081a7270c42bb22e65bdc886f07a3edc1ae558d2e9ee8696f79e40db06cc0bbcd492c7d8d5cf8db443a1e4e586aab9",
+    "refused": "ee8124a012d162f2408c4909fcf7b240e051b9c97b6331fb0de15199fbad044216d301553659f354f1d9d838cd7cd2e2b1f8802cdc5766cfb9c6e40ceb203d4b"
+  },
+  "lines": [
+    {
+      "time": "2027-01-02T00:00:00.000Z",
+      "entry": "00000000-0000-4000-8000-000000000001",
+      "method": "GET",
+      "path": "/v1/customers",
+      "result": "allowed",
+      "status": 200
+    }
+  ],
+  "sealed_lines": {
+    "v": 2,
+    "alg": "AES-256-GCM",
+    "kdf": "HKDF-SHA-512",
+    "key_id": "e9b832e0545cd371826d1078fde3b644",
+    "salt": "vbtoJC5fEveokI5lpCvTlV8ASAESu2fCgIhHjQRNLOA=",
+    "content": {
+      "nonce": "fbaNZWZALRExWB4j",
+      "ciphertext": "AI8J9FkYmAnRPqPihm693IgICzOm7RKsjkVDbtzelb0YBSVNILiYyNBpL0ld1gV+Cah8vAo1E90MSCiEPaYQQfGzbSlp4aFmsJM0yb2tRvU9avEC8KZelb6jzcdo2bzzAF7i2A8h1kJKMXhEkQweZ/TcHfQeBxGbnDZfBFnb65S8QW/ahn5Gd7NV4Yf7LXjNZWFkN+w6Fh0+O4ldJTaZBY00IhONogissu+9fjXG40jok3VtVvVsTjJRsvE8lluegjJSeeQf/qERHisDRpKDs97hqtst4+AuvML9runw5GW0t2BUJyCkL5cWHBADWFDswagJq2L8Oe0x0jGXD6AZy3bV9kj/gqAY7P67PM369a0="
+    }
+  }
+}
